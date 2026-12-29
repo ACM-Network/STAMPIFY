@@ -22,21 +22,27 @@ export function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <BrandLogo to="/" />
 
         <nav className="hidden items-center gap-1 md:flex" aria-label="Main navigation">
           <a
             href="/#how-it-works"
-            className="rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100/80 hover:text-slate-900"
+            className="rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-[#F5F7FC] hover:text-[#171923]"
           >
             How It Works
+          </a>
+          <a
+            href="/#discover-directory"
+            className="rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-[#F5F7FC] hover:text-[#171923]"
+          >
+            Explore Shops
           </a>
           {dashboardPath ? (
             <Link
               to={dashboardPath}
-              className="rounded-lg px-3 py-2 text-sm font-medium text-emerald-700 transition-colors hover:bg-emerald-50"
+              className="rounded-lg px-3 py-2 text-sm font-semibold text-[#2457F5] transition-colors hover:bg-[#eef2ff]"
             >
               My Dashboard
             </Link>
@@ -48,7 +54,7 @@ export function Navbar() {
             <span className="text-xs font-medium text-slate-400">Checking session...</span>
           ) : user && profile && dashboardPath ? (
             <>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800 capitalize">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#2457F5]/20 bg-[#eef2ff] px-3 py-1 text-xs font-medium text-[#1b44d1] capitalize">
                 {profile.full_name || user.email} &bull; {profile.role}
               </span>
               <Link to={dashboardPath} className={buttonClasses('primary', 'sm')}>
@@ -80,7 +86,7 @@ export function Navbar() {
         <button
           type="button"
           onClick={() => setMobileOpen((prev) => !prev)}
-          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-50 md:hidden"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-[#171923] transition-colors hover:bg-slate-50 md:hidden"
           aria-expanded={mobileOpen}
           aria-label="Toggle navigation menu"
         >
@@ -94,15 +100,22 @@ export function Navbar() {
             <a
               href="/#how-it-works"
               onClick={() => setMobileOpen(false)}
-              className="rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              className="rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-[#F5F7FC]"
             >
               How It Works
+            </a>
+            <a
+              href="/#discover-directory"
+              onClick={() => setMobileOpen(false)}
+              className="rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-[#F5F7FC]"
+            >
+              Explore Shops
             </a>
             {dashboardPath ? (
               <Link
                 to={dashboardPath}
                 onClick={() => setMobileOpen(false)}
-                className="rounded-lg px-3 py-2.5 text-sm font-medium text-emerald-700 hover:bg-emerald-50"
+                className="rounded-lg px-3 py-2.5 text-sm font-semibold text-[#2457F5] hover:bg-[#eef2ff]"
               >
                 My Dashboard
               </Link>

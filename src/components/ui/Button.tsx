@@ -1,6 +1,6 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 
-type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost';
+type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'accent';
 type ButtonSize = 'sm' | 'md' | 'lg';
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -11,24 +11,31 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    'bg-emerald-600 text-white shadow-xs hover:bg-emerald-700 active:bg-emerald-800 border border-emerald-600 disabled:bg-emerald-600/50 disabled:border-emerald-600/50',
+    'bg-[#2457F5] text-white shadow-xs hover:bg-[#1b44d1] active:bg-[#1638b0] border border-[#2457F5] disabled:bg-[#2457F5]/50 disabled:border-[#2457F5]/50',
   secondary:
-    'bg-emerald-50 text-emerald-800 border border-emerald-200/80 hover:bg-emerald-100/80 disabled:opacity-60',
+    'bg-[#eef2ff] text-[#1b44d1] border border-[#2457F5]/20 hover:bg-[#e0e7ff] disabled:opacity-60',
+  accent:
+    'bg-[#FF713D] text-white shadow-xs hover:bg-[#e85d2a] border border-[#FF713D] disabled:opacity-60',
   outline:
-    'bg-white text-slate-700 border border-slate-200 shadow-xs hover:bg-slate-50 hover:text-slate-900 disabled:opacity-60',
-  ghost: 'bg-transparent text-slate-600 hover:bg-slate-100 hover:text-slate-900 disabled:opacity-50',
+    'bg-white text-[#171923] border border-slate-200 shadow-xs hover:bg-slate-50 hover:border-slate-300 disabled:opacity-60',
+  ghost:
+    'bg-transparent text-slate-600 hover:bg-slate-100 hover:text-[#171923] disabled:opacity-50',
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: 'h-8 px-3 text-xs rounded-lg gap-1.5',
+  sm: 'h-8.5 px-3 text-xs rounded-lg gap-1.5',
   md: 'h-10 px-4 text-sm rounded-xl gap-2',
   lg: 'h-11 px-5 text-sm rounded-xl gap-2',
 };
 
-export function buttonClasses(variant: ButtonVariant = 'primary', size: ButtonSize = 'md', extra = '') {
+export function buttonClasses(
+  variant: ButtonVariant = 'primary',
+  size: ButtonSize = 'md',
+  extra = '',
+) {
   return [
     'inline-flex items-center justify-center font-medium transition-colors duration-150',
-    'focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/35 focus-visible:ring-offset-1',
+    'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2457F5]/35 focus-visible:ring-offset-1',
     'disabled:cursor-not-allowed whitespace-nowrap',
     VARIANT_CLASSES[variant],
     SIZE_CLASSES[size],

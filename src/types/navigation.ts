@@ -4,11 +4,12 @@ export type UserRole = 'customer' | 'merchant' | 'admin';
 
 export interface NavItem {
   label: string;
+  shortLabel?: string;
   to: string;
   icon: LucideIcon;
   badge?: string;
-  disabled?: boolean;
   end?: boolean;
+  mobilePrimary?: boolean;
 }
 
 export interface PortalMeta {
@@ -16,5 +17,6 @@ export interface PortalMeta {
   title: string;
   subtitle: string;
   badgeLabel: string;
+  settingsTo: string;
   navItems: NavItem[];
 }

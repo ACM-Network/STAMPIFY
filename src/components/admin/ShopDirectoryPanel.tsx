@@ -66,11 +66,11 @@ export function ShopDirectoryPanel({
       <div className="flex flex-col gap-4 border-b border-slate-100 pb-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-emerald-100 bg-emerald-50 text-emerald-700">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#2457F5]/15 bg-[#eef2ff] text-[#2457F5]">
               <Store className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-base font-semibold text-slate-900">
+              <h2 className="text-base font-semibold text-[#171923]">
                 Shop Moderation &amp; Directory
               </h2>
               <p className="text-xs text-slate-500">
@@ -91,14 +91,14 @@ export function ShopDirectoryPanel({
                   onClick={() => onStatusFilterChange(tab.key)}
                   className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
                     active
-                      ? 'bg-emerald-600 text-white shadow-xs'
-                      : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                      ? 'bg-[#2457F5] text-white shadow-xs'
+                      : 'border border-slate-200 bg-white text-slate-600 hover:bg-[#F5F7FC] hover:text-[#171923]'
                   }`}
                 >
                   <span>{tab.label}</span>
                   <span
                     className={`rounded-full px-1.5 py-0.2 text-[10px] font-semibold tabular-nums ${
-                      active ? 'bg-emerald-700 text-emerald-50' : 'bg-slate-100 text-slate-600'
+                      active ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
                     }`}
                   >
                     {tab.count}

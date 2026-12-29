@@ -15,6 +15,7 @@ function resolveRoleRedirectTarget(from: unknown, rolePath: string): string {
   }
   if (
     from === rolePath ||
+    from.startsWith(`${rolePath}/`) ||
     from.startsWith(`${rolePath}?`) ||
     from.startsWith(`${rolePath}#`)
   ) {

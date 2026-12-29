@@ -59,10 +59,10 @@ export function LoadingState({
 
   return (
     <div className={containerClass} role="status" aria-live="polite">
-      <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200/70">
+      <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#eef2ff] text-[#2457F5] ring-1 ring-[#2457F5]/20">
         <Loader2 className="h-5 w-5 animate-spin" />
       </div>
-      <p className="mt-4 text-sm font-semibold text-slate-900">{title}</p>
+      <p className="mt-4 text-sm font-semibold text-[#171923]">{title}</p>
       {description ? <p className="mt-1 max-w-sm text-xs text-slate-500">{description}</p> : null}
     </div>
   );

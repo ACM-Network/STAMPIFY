@@ -4,18 +4,18 @@ import { PORTAL_CONFIG } from '../../config/navigation';
 import { useAuth } from '../../contexts/AuthContext';
 import type { UserRole } from '../../types/navigation';
 import { BrandLogo } from '../ui/BrandLogo';
-import { Button } from '../ui/Button';
 
 interface SidebarProps {
   role: UserRole;
   isOpen: boolean;
   onClose: () => void;
+  navBadges?: Record<string, string | number | undefined>;
 }
 
 /**
- * Responsive dashboard navigation sidebar scoped to the user's verified role portal.
+ * Persistent charcoal dashboard sidebar with electric cobalt active states.
  */
-export function Sidebar({ role, isOpen, onClose }: SidebarProps) {
+export function Sidebar({ role, isOpen, onClose, navBadges }: SidebarProps) {
   const portal = PORTAL_CONFIG[role];
   const navigate = useNavigate();
   const { user, profile, signOut } = useAuth();
@@ -27,97 +27,103 @@ export function Sidebar({ role, isOpen, onClose }: SidebarProps) {
   }
 
   const sidebarContent = (
-    <div className="flex h-full flex-col bg-white">
-      <div className="flex h-16 items-center justify-between border-b border-slate-200/80 px-5">
-        <BrandLogo to="/" size="sm" />
+    <div className="flex h-full flex-col bg-[#171923] text-slate-200">
+      <div className="flex h-16 items-center justify-between border-b border-white/10 px-5">
+        <BrandLogo to="/" size="sm" tone="dark" />
         <button
           type="button"
           onClick={onClose}
-          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-700 lg:hidden"
-          aria-label="Close sidebar"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-white/10 hover:text-white lg:hidden"
+          aria-label="Close navigation drawer"
         >
           <X className="h-4 w-4" />
         </button>
       </div>
 
-      <div className="border-b border-slate-100 px-5 py-4">
-        <span className="inline-flex items-center rounded-full border border-emerald-200/80 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
-          {portal.badgeLabel}
-        </span>
-        <p className="mt-2 text-sm font-semibold text-slate-900">{portal.title}</p>
-        <p className="mt-0.5 text-xs text-slate-500">{portal.subtitle}</p>
+      <div className="border-b border-white/10 px-5 py-4">
+        <div className="flex items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#2457F5]/20 px-2.5 py-0.5 text-[11px] font-semibold text-[#93b0ff] ring-1 ring-[#2457F5]/40">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#FF713D]" />
+            {portal.badgeLabel}
+          </span>
+        </div>
+        <p className="mt-2 text-sm font-semibold text-white">{portal.title}</p>
+        <p className="mt-0.5 text-xs text-slate-400">{portal.subtitle}</p>
       </div>
 
       <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Dashboard navigation">
         {portal.navItems.map((item) => {
           const Icon = item.icon;
-
-          if (item.disabled) {
-            return (
-              <div
-                key={item.label}
-                aria-disabled="true"
-                className="flex cursor-not-allowed items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium text-slate-400"
-                title="Scheduled for a future phase"
-              >
-                <span className="flex items-center gap-3">
-                  <Icon className="h-4 w-4 shrink-0 text-slate-400" strokeWidth={1.8} />
-                  <span>{item.label}</span>
-                </span>
-                {item.badge ? (
-                  <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500">
-                    {item.badge}
-                  </span>
-                ) : null}
-              </div>
-            );
-          }
+          const dynamicBadge = navBadges?.[item.to] ?? item.badge;
 
           return (
             <NavLink
-              key={item.label}
+              key={item.to}
               to={item.to}
               end={item.end}
               onClick={onClose}
               className={({ isActive }) =>
-                `flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
+                `group flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors ${
                   isActive
-                    ? 'border border-emerald-200/70 bg-emerald-50 text-emerald-800'
-                    : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900'
+                    ? 'bg-[#2457F5] text-white shadow-sm'
+                    : 'text-slate-300 hover:bg-white/8 hover:text-white'
                 }`
               }
             >
-              <span className="flex items-center gap-3">
-                <Icon className="h-4 w-4 shrink-0" strokeWidth={1.9} />
-                <span>{item.label}</span>
-              </span>
+              {({ isActive }) => (
+                <>
+                  <span className="flex min-w-0 items-center gap-3">
+                    <Icon
+                      className={`h-4 w-4 shrink-0 ${
+                        isActive ? 'text-white' : 'text-slate-400 group-hover:text-white'
+                      }`}
+                      strokeWidth={1.9}
+                    />
+                    <span className="truncate">{item.label}</span>
+                  </span>
+                  {dynamicBadge !== undefined && dynamicBadge !== '' ? (
+                    <span
+                      className={`ml-2 shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold tabular-nums ${
+                        isActive
+                          ? 'bg-white/20 text-white'
+                          : 'bg-[#FF713D]/15 text-[#ff9b75]'
+                      }`}
+                    >
+                      {dynamicBadge}
+                    </span>
+                  ) : null}
+                </>
+              )}
             </NavLink>
           );
         })}
       </nav>
 
-      <div className="border-t border-slate-200/80 p-4">
-        <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 px-3 py-2.5">
-          <p className="truncate text-xs font-semibold text-slate-900">
+      <div className="border-t border-white/10 p-4">
+        <Link
+          to={portal.settingsTo}
+          onClick={onClose}
+          className="block rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 transition-colors hover:bg-white/10"
+        >
+          <p className="truncate text-xs font-semibold text-white">
             {profile?.full_name || 'STAMPIFY User'}
           </p>
-          <p className="truncate text-[11px] text-slate-500">{user?.email}</p>
-        </div>
+          <p className="truncate text-[11px] text-slate-400">{user?.email}</p>
+        </Link>
 
-        <Button
-          variant="outline"
-          size="sm"
-          className="mt-3 w-full"
+        <button
+          type="button"
           onClick={() => void handleSignOut()}
+          className="mt-3 flex h-9 w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-transparent px-3 text-xs font-medium text-slate-200 transition-colors hover:bg-white/10 hover:text-white"
         >
           <LogOut className="h-3.5 w-3.5" />
           Sign out
-        </Button>
+        </button>
 
         <Link
           to="/"
           onClick={onClose}
-          className="mt-2.5 flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs font-medium text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800"
+          className="mt-2 flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs font-medium text-slate-400 transition-colors hover:bg-white/5 hover:text-white"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to landing page
@@ -128,18 +134,18 @@ export function Sidebar({ role, isOpen, onClose }: SidebarProps) {
 
   return (
     <>
-      <aside className="hidden w-64 shrink-0 border-r border-slate-200/80 bg-white lg:block">
+      <aside className="hidden w-64 shrink-0 border-r border-slate-900/10 bg-[#171923] lg:block">
         <div className="sticky top-0 h-screen">{sidebarContent}</div>
       </aside>
 
       {isOpen ? (
         <div className="fixed inset-0 z-50 flex lg:hidden" role="dialog" aria-modal="true">
           <div
-            className="fixed inset-0 bg-slate-900/35 backdrop-blur-[1px]"
+            className="fixed inset-0 bg-[#171923]/60 backdrop-blur-[1px]"
             onClick={onClose}
             aria-hidden="true"
           />
-          <aside className="relative z-10 h-full w-72 max-w-[85vw] border-r border-slate-200 bg-white shadow-xl">
+          <aside className="relative z-10 h-full w-72 max-w-[85vw] bg-[#171923] shadow-2xl">
             {sidebarContent}
           </aside>
         </div>

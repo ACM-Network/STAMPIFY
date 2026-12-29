@@ -10,10 +10,15 @@ import {
   updateMerchantShop,
   type CreateProgramVersionInput,
   type LoyaltyProgramFormInput,
+  type MerchantEnrolledCardItem,
   type MerchantProgramItem,
   type MerchantWorkspaceData,
   type ShopFormInput,
 } from '../services/merchantWorkspace';
+import {
+  fetchMerchantRecentActivity,
+  type MerchantActivityData,
+} from '../services/merchantTerminal';
 import type { Shop, ShopModerationLog } from '../types/database';
 
 export interface UseMerchantWorkspaceResult {
@@ -23,6 +28,8 @@ export interface UseMerchantWorkspaceResult {
   setSelectedShopId: (id: string) => void;
   selectedShopPrograms: MerchantProgramItem[];
   selectedShopLogs: ShopModerationLog[];
+  enrolledCards: MerchantEnrolledCardItem[];
+  activity: MerchantActivityData;
   totalActivePrograms: number;
   totalEnrolledCards: number;
   isLoading: boolean;
@@ -48,6 +55,12 @@ export function useMerchantWorkspace(): UseMerchantWorkspaceResult {
     shops: [],
     programsByShop: {},
     moderationLogsByShop: {},
+    enrolledCards: [],
+  });
+  const [activity, setActivity] = useState<MerchantActivityData>({
+    transactions: [],
+    redemptions: [],
+    warning: null,
   });
   const [selectedShopId, setSelectedShopId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -71,8 +84,12 @@ export function useMerchantWorkspace(): UseMerchantWorkspaceResult {
     }
     setError(null);
     try {
-      const data = await fetchMerchantWorkspace(userId);
+      const [data, activityData] = await Promise.all([
+        fetchMerchantWorkspace(userId),
+        fetchMerchantRecentActivity(userId, 50),
+      ]);
       setWorkspace(data);
+      setActivity(activityData);
       setSelectedShopId((prev) => {
         if (prev && data.shops.some((shop) => shop.id === prev)) {
           return prev;
@@ -187,6 +204,8 @@ export function useMerchantWorkspace(): UseMerchantWorkspaceResult {
     setSelectedShopId,
     selectedShopPrograms,
     selectedShopLogs,
+    enrolledCards: workspace.enrolledCards,
+    activity,
     totalActivePrograms,
     totalEnrolledCards,
     isLoading,

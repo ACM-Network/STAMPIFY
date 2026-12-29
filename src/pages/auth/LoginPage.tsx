@@ -13,6 +13,7 @@ function resolvePostLoginTarget(from: unknown, rolePath: string): string {
   }
   if (
     from === rolePath ||
+    from.startsWith(`${rolePath}/`) ||
     from.startsWith(`${rolePath}?`) ||
     from.startsWith(`${rolePath}#`)
   ) {
@@ -83,7 +84,7 @@ export function LoginPage() {
       footer={
         <span>
           New to STAMPIFY?{' '}
-          <Link to="/register" className="font-semibold text-emerald-700 hover:text-emerald-800">
+          <Link to="/register" className="font-semibold text-[#2457F5] hover:text-[#1b44d1]">
             Create an account
           </Link>
         </span>
@@ -113,7 +114,7 @@ export function LoginPage() {
             onChange={(event) => setEmail(event.target.value)}
             placeholder="you@example.com"
             disabled={submitting || !isConfigured}
-            className="mt-1.5 block w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 disabled:bg-slate-50 disabled:text-slate-400"
+            className="mt-1.5 block w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-[#171923] placeholder:text-slate-400 focus:border-[#2457F5] focus:outline-none focus:ring-2 focus:ring-[#2457F5]/20 disabled:bg-slate-50 disabled:text-slate-400"
           />
         </div>
 
@@ -130,7 +131,7 @@ export function LoginPage() {
             onChange={(event) => setPassword(event.target.value)}
             placeholder="••••••••"
             disabled={submitting || !isConfigured}
-            className="mt-1.5 block w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 disabled:bg-slate-50 disabled:text-slate-400"
+            className="mt-1.5 block w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-[#171923] placeholder:text-slate-400 focus:border-[#2457F5] focus:outline-none focus:ring-2 focus:ring-[#2457F5]/20 disabled:bg-slate-50 disabled:text-slate-400"
           />
         </div>
 

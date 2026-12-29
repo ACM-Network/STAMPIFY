@@ -147,11 +147,11 @@ export function ShopManagementCard({
     >
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-emerald-100 bg-emerald-50 text-emerald-700">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#2457F5]/15 bg-[#eef2ff] text-[#2457F5]">
             <Store className="h-5 w-5" />
           </div>
           <div>
-            <h2 className="text-base font-semibold text-slate-900">Shop Profile &amp; Approval</h2>
+            <h2 className="text-base font-semibold text-[#171923]">Shop Profile &amp; Approval</h2>
             <p className="text-xs text-slate-500">
               Register your storefront for admin review and manage public shop details.
             </p>
@@ -241,7 +241,7 @@ export function ShopManagementCard({
                 <h3 className="text-base font-semibold text-slate-900">{selectedShop.shop_name}</h3>
                 <ShopStatusBadge status={selectedShop.status} />
               </div>
-              <p className="text-xs font-medium text-emerald-700">{selectedShop.category}</p>
+              <p className="text-xs font-medium text-[#2457F5]">{selectedShop.category}</p>
               <p className="mt-1 text-sm text-slate-600">
                 {selectedShop.description?.trim() || 'No description added yet.'}
               </p>

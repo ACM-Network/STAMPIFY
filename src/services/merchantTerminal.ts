@@ -91,6 +91,7 @@ export interface MerchantActivityData {
 
 export async function fetchMerchantRecentActivity(
   merchantId: string,
+  limit = 25,
 ): Promise<MerchantActivityData> {
   const supabase = requireSupabaseClient();
 
@@ -102,7 +103,7 @@ export async function fetchMerchantRecentActivity(
       )
       .eq('merchant_id', merchantId)
       .order('created_at', { ascending: false })
-      .limit(8),
+      .limit(limit),
     supabase
       .from('reward_redemptions')
       .select(
@@ -110,7 +111,7 @@ export async function fetchMerchantRecentActivity(
       )
       .eq('merchant_id', merchantId)
       .order('redeemed_at', { ascending: false })
-      .limit(8),
+      .limit(limit),
   ]);
 
   if (txRes.error || redemptionsRes.error) {

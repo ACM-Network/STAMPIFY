@@ -1,5 +1,13 @@
 import { requireSupabaseClient } from '../lib/supabase';
-import type { Shop, ShopModerationLog, ShopStatus, UserRole } from '../types/database';
+import type {
+  Profile,
+  RewardRedemption,
+  Shop,
+  ShopModerationLog,
+  ShopStatus,
+  StampTransaction,
+  UserRole,
+} from '../types/database';
 
 export interface AdminShopRecord extends Shop {
   ownerName: string;
@@ -7,6 +15,11 @@ export interface AdminShopRecord extends Shop {
   programCount: number;
   activeProgramCount: number;
   enrolledCardCount: number;
+}
+
+export interface AdminUserRecord extends Profile {
+  ownedShopCount: number;
+  activeShopCount: number;
 }
 
 export interface AdminModerationLogItem extends ShopModerationLog {
@@ -29,7 +42,11 @@ export interface AdminWorkspaceStats {
 
 export interface AdminWorkspaceData {
   shops: AdminShopRecord[];
+  users: AdminUserRecord[];
   logs: AdminModerationLogItem[];
+  transactions: StampTransaction[];
+  redemptions: RewardRedemption[];
+  ledgerWarning: string | null;
   stats: AdminWorkspaceStats;
 }
 
@@ -46,25 +63,40 @@ export interface ModerateShopInput {
 export async function fetchAdminWorkspace(): Promise<AdminWorkspaceData> {
   const supabase = requireSupabaseClient();
 
-  const [shopsRes, profilesRes, programsRes, cardsRes, logsRes] = await Promise.all([
-    supabase
-      .from('shops')
-      .select(
-        'id, owner_id, shop_name, description, category, address, logo_url, status, created_at, updated_at',
-      )
-      .order('created_at', { ascending: false }),
-    supabase
-      .from('profiles')
-      .select('id, full_name, role, created_at, updated_at')
-      .order('created_at', { ascending: false }),
-    supabase.from('loyalty_programs').select('id, shop_id, is_active'),
-    supabase.from('loyalty_cards').select('id, program_id'),
-    supabase
-      .from('shop_moderation_logs')
-      .select('id, shop_id, acted_by, previous_status, new_status, reason, created_at')
-      .order('created_at', { ascending: false })
-      .limit(50),
-  ]);
+  const [shopsRes, profilesRes, programsRes, cardsRes, logsRes, txRes, redemptionsRes] =
+    await Promise.all([
+      supabase
+        .from('shops')
+        .select(
+          'id, owner_id, shop_name, description, category, address, logo_url, status, created_at, updated_at',
+        )
+        .order('created_at', { ascending: false }),
+      supabase
+        .from('profiles')
+        .select('id, full_name, role, created_at, updated_at')
+        .order('created_at', { ascending: false }),
+      supabase.from('loyalty_programs').select('id, shop_id, is_active'),
+      supabase.from('loyalty_cards').select('id, program_id'),
+      supabase
+        .from('shop_moderation_logs')
+        .select('id, shop_id, acted_by, previous_status, new_status, reason, created_at')
+        .order('created_at', { ascending: false })
+        .limit(50),
+      supabase
+        .from('stamp_transactions')
+        .select(
+          'id, loyalty_card_id, merchant_id, transaction_reference, stamps_awarded, verification_mode, external_receipt_id, verified_by_system, qr_token_id, created_at',
+        )
+        .order('created_at', { ascending: false })
+        .limit(50),
+      supabase
+        .from('reward_redemptions')
+        .select(
+          'id, loyalty_card_id, merchant_id, reward_description, stamps_deducted, redemption_reference, status, qr_token_id, qualifying_garment_price_inr, discount_percent, discount_amount_inr, final_garment_price_inr, applied_garment_count, verification_mode, redeemed_at',
+        )
+        .order('redeemed_at', { ascending: false })
+        .limit(50),
+    ]);
 
   if (shopsRes.error) {
     throw new Error(shopsRes.error.message || 'Failed to load shops for moderation.');
@@ -153,9 +185,35 @@ export async function fetchAdminWorkspace(): Promise<AdminWorkspaceData> {
     else if (profile.role === 'admin') adminCount += 1;
   }
 
+  const shopCountsByOwner = new Map<string, { total: number; active: number }>();
+  for (const shop of shops) {
+    const prev = shopCountsByOwner.get(shop.owner_id) ?? { total: 0, active: 0 };
+    prev.total += 1;
+    if (shop.status === 'active') prev.active += 1;
+    shopCountsByOwner.set(shop.owner_id, prev);
+  }
+
+  const enrichedUsers: AdminUserRecord[] = profiles.map((p) => {
+    const owned = shopCountsByOwner.get(p.id) ?? { total: 0, active: 0 };
+    return {
+      ...p,
+      ownedShopCount: owned.total,
+      activeShopCount: owned.active,
+    };
+  });
+
+  const ledgerWarning =
+    txRes.error || redemptionsRes.error
+      ? 'Transaction & redemption ledger details could not be loaded under current database permissions.'
+      : null;
+
   return {
     shops: enrichedShops,
+    users: enrichedUsers,
     logs: enrichedLogs,
+    transactions: txRes.error ? [] : (txRes.data ?? []),
+    redemptions: redemptionsRes.error ? [] : (redemptionsRes.data ?? []),
+    ledgerWarning,
     stats: {
       totalShops: shops.length,
       pendingShops,

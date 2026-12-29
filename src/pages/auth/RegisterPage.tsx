@@ -103,19 +103,19 @@ export function RegisterPage() {
         footer={
           <span>
             Already confirmed?{' '}
-            <Link to="/login" className="font-semibold text-emerald-700 hover:text-emerald-800">
+            <Link to="/login" className="font-semibold text-[#2457F5] hover:text-[#1b44d1]">
               Sign in
             </Link>
           </span>
         }
       >
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 text-sm text-emerald-950">
+        <div className="rounded-xl border border-[#2457F5]/20 bg-[#eef2ff] p-4 text-sm text-[#171923]">
           <div className="flex items-start gap-3">
-            <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
+            <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#2457F5]" />
             <div>
               <p className="font-semibold">Confirmation link sent</p>
-              <p className="mt-1 text-xs leading-relaxed text-emerald-800">
-                We sent a verification link to <span className="font-semibold">{confirmationEmail}</span>.
+              <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                We sent a verification link to <span className="font-semibold text-[#171923]">{confirmationEmail}</span>.
                 Confirm your email address, then sign in to access your dashboard.
               </p>
             </div>
@@ -138,7 +138,7 @@ export function RegisterPage() {
       footer={
         <span>
           Already have an account?{' '}
-          <Link to="/login" className="font-semibold text-emerald-700 hover:text-emerald-800">
+          <Link to="/login" className="font-semibold text-[#2457F5] hover:text-[#1b44d1]">
             Sign in
           </Link>
         </span>
@@ -146,9 +146,9 @@ export function RegisterPage() {
     >
       <div
         role="note"
-        className="mb-5 flex items-start gap-2.5 rounded-xl border border-emerald-200/80 bg-emerald-50/70 p-3.5 text-xs leading-relaxed text-emerald-900"
+        className="mb-5 flex items-start gap-2.5 rounded-xl border border-[#2457F5]/20 bg-[#eef2ff]/80 p-3.5 text-xs leading-relaxed text-[#171923]"
       >
-        <Info className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
+        <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#2457F5]" />
         <span>
           New registrations start as <strong>Customer</strong> accounts. Merchant and admin
           privileges are assigned separately through server-side verification.
@@ -179,7 +179,7 @@ export function RegisterPage() {
             onChange={(event) => setFullName(event.target.value)}
             placeholder="Alex Rivera"
             disabled={submitting || !isConfigured}
-            className="mt-1.5 block w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 disabled:bg-slate-50 disabled:text-slate-400"
+            className="mt-1.5 block w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-[#171923] placeholder:text-slate-400 focus:border-[#2457F5] focus:outline-none focus:ring-2 focus:ring-[#2457F5]/20 disabled:bg-slate-50 disabled:text-slate-400"
           />
         </div>
 
@@ -196,7 +196,7 @@ export function RegisterPage() {
             onChange={(event) => setEmail(event.target.value)}
             placeholder="you@example.com"
             disabled={submitting || !isConfigured}
-            className="mt-1.5 block w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 disabled:bg-slate-50 disabled:text-slate-400"
+            className="mt-1.5 block w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-[#171923] placeholder:text-slate-400 focus:border-[#2457F5] focus:outline-none focus:ring-2 focus:ring-[#2457F5]/20 disabled:bg-slate-50 disabled:text-slate-400"
           />
         </div>
 
@@ -213,7 +213,7 @@ export function RegisterPage() {
             onChange={(event) => setPassword(event.target.value)}
             placeholder="Minimum 8 characters (letters & numbers)"
             disabled={submitting || !isConfigured}
-            className="mt-1.5 block w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 disabled:bg-slate-50 disabled:text-slate-400"
+            className="mt-1.5 block w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-[#171923] placeholder:text-slate-400 focus:border-[#2457F5] focus:outline-none focus:ring-2 focus:ring-[#2457F5]/20 disabled:bg-slate-50 disabled:text-slate-400"
           />
         </div>
 
@@ -233,7 +233,7 @@ export function RegisterPage() {
             onChange={(event) => setConfirmPassword(event.target.value)}
             placeholder="Re-enter your password"
             disabled={submitting || !isConfigured}
-            className="mt-1.5 block w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 disabled:bg-slate-50 disabled:text-slate-400"
+            className="mt-1.5 block w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-[#171923] placeholder:text-slate-400 focus:border-[#2457F5] focus:outline-none focus:ring-2 focus:ring-[#2457F5]/20 disabled:bg-slate-50 disabled:text-slate-400"
           />
         </div>
 

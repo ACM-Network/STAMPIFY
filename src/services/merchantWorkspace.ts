@@ -1,15 +1,25 @@
 import { requireSupabaseClient } from '../lib/supabase';
-import type { LoyaltyProgram, Shop, ShopModerationLog } from '../types/database';
+import type { LoyaltyCard, LoyaltyProgram, Shop, ShopModerationLog } from '../types/database';
 
 export interface MerchantProgramItem extends LoyaltyProgram {
   enrolledCardCount: number;
   isSuperseded: boolean;
 }
 
+export interface MerchantEnrolledCardItem extends LoyaltyCard {
+  shopId: string;
+  shopName: string;
+  programName: string;
+  stampsRequired: number;
+  rewardTitle: string;
+  isRewardEligible: boolean;
+}
+
 export interface MerchantWorkspaceData {
   shops: Shop[];
   programsByShop: Record<string, MerchantProgramItem[]>;
   moderationLogsByShop: Record<string, ShopModerationLog[]>;
+  enrolledCards: MerchantEnrolledCardItem[];
 }
 
 export interface ShopFormInput {
@@ -84,10 +94,12 @@ export async function fetchMerchantWorkspace(merchantId: string): Promise<Mercha
       shops: [],
       programsByShop: {},
       moderationLogsByShop: {},
+      enrolledCards: [],
     };
   }
 
   const shopIds = shops.map((shop) => shop.id);
+  const shopMap = new Map(shops.map((shop) => [shop.id, shop]));
 
   const [programsRes, logsRes] = await Promise.all([
     supabase
@@ -111,14 +123,19 @@ export async function fetchMerchantWorkspace(merchantId: string): Promise<Mercha
 
   const programs = programsRes.data ?? [];
   const programIds = programs.map((program) => program.id);
+  const programMap = new Map(programs.map((program) => [program.id, program]));
 
-  // Determine which programmes already have enrolled customer cards (threshold lock indicator)
+  // Load enrolled customer loyalty cards for merchant programmes (threshold lock + Customers tab)
   const cardCountsByProgram = new Map<string, number>();
+  const enrolledCards: MerchantEnrolledCardItem[] = [];
   if (programIds.length > 0) {
     const { data: cardsData, error: cardsError } = await supabase
       .from('loyalty_cards')
-      .select('id, program_id')
-      .in('program_id', programIds);
+      .select(
+        'id, customer_id, program_id, public_card_id, current_stamps, total_stamps_earned, status, created_at, updated_at',
+      )
+      .in('program_id', programIds)
+      .order('updated_at', { ascending: false });
 
     if (!cardsError && cardsData) {
       for (const card of cardsData) {
@@ -126,6 +143,19 @@ export async function fetchMerchantWorkspace(merchantId: string): Promise<Mercha
           card.program_id,
           (cardCountsByProgram.get(card.program_id) ?? 0) + 1,
         );
+        const program = programMap.get(card.program_id);
+        const shop = program ? shopMap.get(program.shop_id) : undefined;
+        const required = program?.stamps_required ?? Number.MAX_SAFE_INTEGER;
+        enrolledCards.push({
+          ...card,
+          shopId: shop?.id ?? program?.shop_id ?? '',
+          shopName: shop?.shop_name ?? 'Shop',
+          programName: program?.program_name ?? 'Loyalty Programme',
+          stampsRequired: program?.stamps_required ?? 0,
+          rewardTitle: program?.reward_title ?? 'Reward',
+          isRewardEligible:
+            card.status === 'active' && program !== undefined && card.current_stamps >= required,
+        });
       }
     }
   }
@@ -159,6 +189,7 @@ export async function fetchMerchantWorkspace(merchantId: string): Promise<Mercha
     shops,
     programsByShop,
     moderationLogsByShop,
+    enrolledCards,
   };
 }
 

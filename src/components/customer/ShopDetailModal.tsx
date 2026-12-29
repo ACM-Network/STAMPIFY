@@ -93,17 +93,17 @@ export function ShopDetailModal({
                 className="h-12 w-12 shrink-0 rounded-xl border border-slate-200/80 bg-slate-50 object-cover"
               />
             ) : (
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-emerald-100 bg-emerald-50 text-emerald-700">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#2457F5]/15 bg-[#eef2ff] text-[#2457F5]">
                 <Store className="h-6 w-6" strokeWidth={1.8} />
               </div>
             )}
 
             <div className="min-w-0">
-              <h2 id="shop-detail-title" className="truncate text-lg font-semibold text-slate-900">
+              <h2 id="shop-detail-title" className="truncate text-lg font-semibold text-[#171923]">
                 {shop.shop_name}
               </h2>
               <div className="mt-1 flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center rounded-full border border-emerald-200/80 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-800">
+                <span className="inline-flex items-center rounded-full border border-[#2457F5]/20 bg-[#eef2ff] px-2.5 py-0.5 text-[11px] font-medium text-[#2457F5]">
                   {shop.category}
                 </span>
                 {shop.address?.trim() ? (
@@ -184,8 +184,8 @@ export function ShopDetailModal({
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div>
                           <div className="flex items-center gap-2">
-                            <Award className="h-4 w-4 text-emerald-600" />
-                            <h4 className="text-sm font-semibold text-slate-900">
+                            <Award className="h-4 w-4 text-[#2457F5]" />
+                            <h4 className="text-sm font-semibold text-[#171923]">
                               {program.program_name}
                             </h4>
                           </div>
@@ -196,16 +196,16 @@ export function ShopDetailModal({
                           ) : null}
                         </div>
 
-                        <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800 tabular-nums">
+                        <span className="inline-flex items-center gap-1 rounded-full border border-[#2457F5]/20 bg-[#eef2ff] px-2.5 py-0.5 text-xs font-semibold text-[#2457F5] tabular-nums">
                           <Stamp className="h-3.5 w-3.5" />
                           {program.stamps_required}{' '}
                           {program.stamps_required === 1 ? 'stamp' : 'stamps'}
                         </span>
                       </div>
 
-                      <div className="mt-3.5 rounded-xl border border-emerald-200/70 bg-white p-3">
-                        <div className="flex items-center gap-2 text-xs font-semibold text-emerald-800">
-                          <Gift className="h-4 w-4 shrink-0 text-emerald-600" />
+                      <div className="mt-3.5 rounded-xl border border-slate-200/80 bg-white p-3">
+                        <div className="flex items-center gap-2 text-xs font-semibold text-[#171923]">
+                          <Gift className="h-4 w-4 shrink-0 text-[#FF713D]" />
                           <span>Reward: {program.reward_title}</span>
                         </div>
                         {program.reward_description?.trim() ? (
@@ -218,7 +218,7 @@ export function ShopDetailModal({
                           {Array.from({ length: previewSlots }).map((_, idx) => (
                             <span
                               key={idx}
-                              className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-dashed border-emerald-300 bg-emerald-50/50 text-[10px] font-medium text-emerald-700"
+                              className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-dashed border-[#2457F5]/35 bg-[#eef2ff]/60 text-[10px] font-medium text-[#2457F5]"
                             >
                               {idx + 1}
                             </span>

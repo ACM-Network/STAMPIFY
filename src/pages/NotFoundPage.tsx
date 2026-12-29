@@ -9,7 +9,7 @@ import { EmptyState } from '../components/ui/EmptyState';
  */
 export function NotFoundPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
+    <div className="flex min-h-screen flex-col bg-[#F5F7FC] text-[#171923]">
       <Navbar />
       <main className="mx-auto flex w-full max-w-2xl flex-1 items-center px-4 py-16 sm:px-6">
         <EmptyState

@@ -28,7 +28,7 @@ export function ShopCard({ shop, onSelect }: ShopCardProps) {
   const extraProgramCount = Math.max(0, shop.programs.length - 1);
 
   return (
-    <article className="group flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs transition-all duration-150 hover:border-emerald-300/90 hover:shadow-sm">
+    <article className="group flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs transition-all duration-150 hover:border-[#2457F5]/35 hover:shadow-sm">
       <div>
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
@@ -37,17 +37,17 @@ export function ShopCard({ shop, onSelect }: ShopCardProps) {
                 src={safeLogoUrl}
                 alt={`${shop.shop_name} logo`}
                 onError={() => setImgFailed(true)}
-                className="h-11 w-11 shrink-0 rounded-xl border border-slate-200/80 bg-slate-50 object-cover"
+                className="h-11 w-11 shrink-0 rounded-xl border border-slate-200/80 bg-[#F5F7FC] object-cover"
               />
             ) : (
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-emerald-100 bg-emerald-50 text-emerald-700">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#2457F5]/15 bg-[#eef2ff] text-[#2457F5]">
                 <Store className="h-5 w-5" strokeWidth={1.8} />
               </div>
             )}
 
             <div className="min-w-0">
-              <h3 className="truncate text-base font-semibold text-slate-900">{shop.shop_name}</h3>
-              <span className="mt-1 inline-flex items-center rounded-full border border-emerald-200/70 bg-emerald-50/80 px-2.5 py-0.5 text-[11px] font-medium text-emerald-800">
+              <h3 className="truncate text-base font-semibold text-[#171923]">{shop.shop_name}</h3>
+              <span className="mt-1 inline-flex items-center rounded-full border border-[#2457F5]/20 bg-[#eef2ff] px-2.5 py-0.5 text-[11px] font-medium text-[#2457F5]">
                 {shop.category}
               </span>
             </div>
@@ -68,29 +68,29 @@ export function ShopCard({ shop, onSelect }: ShopCardProps) {
 
       <div className="mt-5 border-t border-slate-100 pt-4">
         {primaryProgram ? (
-          <div className="rounded-xl border border-emerald-100 bg-emerald-50/60 p-3">
+          <div className="rounded-xl border border-[#2457F5]/15 bg-[#F5F7FC] p-3">
             <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-900">
-                <Stamp className="h-3.5 w-3.5 text-emerald-700" />
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#171923]">
+                <Stamp className="h-3.5 w-3.5 text-[#2457F5]" />
                 {primaryProgram.program_name}
               </span>
-              <span className="shrink-0 rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200/80 tabular-nums">
+              <span className="shrink-0 rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-[#2457F5] ring-1 ring-[#2457F5]/20 tabular-nums">
                 {primaryProgram.stamps_required}{' '}
                 {primaryProgram.stamps_required === 1 ? 'stamp' : 'stamps'}
               </span>
             </div>
-            <p className="mt-1.5 flex items-center gap-1.5 text-xs text-emerald-800">
-              <Gift className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+            <p className="mt-1.5 flex items-center gap-1.5 text-xs text-slate-600">
+              <Gift className="h-3.5 w-3.5 shrink-0 text-[#FF713D]" />
               <span className="truncate">{primaryProgram.reward_title}</span>
             </p>
             {extraProgramCount > 0 ? (
-              <p className="mt-1 text-[11px] font-medium text-emerald-700">
+              <p className="mt-1 text-[11px] font-medium text-[#2457F5]">
                 +{extraProgramCount} more active {extraProgramCount === 1 ? 'program' : 'programs'}
               </p>
             ) : null}
           </div>
         ) : (
-          <div className="rounded-xl border border-slate-200/70 bg-slate-50 px-3 py-2.5 text-xs text-slate-500">
+          <div className="rounded-xl border border-slate-200/70 bg-[#F5F7FC] px-3 py-2.5 text-xs text-slate-500">
             No active loyalty program published yet.
           </div>
         )}
@@ -98,7 +98,7 @@ export function ShopCard({ shop, onSelect }: ShopCardProps) {
         <Button
           variant="outline"
           size="sm"
-          className="mt-3 w-full justify-between group-hover:border-emerald-200 group-hover:text-emerald-800"
+          className="mt-3 w-full justify-between group-hover:border-[#2457F5]/30 group-hover:text-[#2457F5]"
           onClick={() => onSelect(shop)}
         >
           <span>View shop &amp; program details</span>

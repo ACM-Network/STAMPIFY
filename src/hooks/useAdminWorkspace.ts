@@ -5,17 +5,22 @@ import {
   moderateShopStatus,
   type AdminModerationLogItem,
   type AdminShopRecord,
+  type AdminUserRecord,
   type AdminWorkspaceStats,
   type ModerateShopInput,
 } from '../services/adminModeration';
-import type { ShopStatus } from '../types/database';
+import type { RewardRedemption, ShopStatus, StampTransaction } from '../types/database';
 
 export type AdminShopFilter = 'all' | ShopStatus;
 
 export interface UseAdminWorkspaceResult {
   shops: AdminShopRecord[];
   filteredShops: AdminShopRecord[];
+  users: AdminUserRecord[];
   logs: AdminModerationLogItem[];
+  transactions: StampTransaction[];
+  redemptions: RewardRedemption[];
+  ledgerWarning: string | null;
   stats: AdminWorkspaceStats;
   statusFilter: AdminShopFilter;
   setStatusFilter: (filter: AdminShopFilter) => void;
@@ -46,9 +51,13 @@ export function useAdminWorkspace(): UseAdminWorkspaceResult {
   const userId = user?.id ?? null;
   const userRole = profile?.role ?? null;
   const [shops, setShops] = useState<AdminShopRecord[]>([]);
+  const [users, setUsers] = useState<AdminUserRecord[]>([]);
   const [logs, setLogs] = useState<AdminModerationLogItem[]>([]);
+  const [transactions, setTransactions] = useState<StampTransaction[]>([]);
+  const [redemptions, setRedemptions] = useState<RewardRedemption[]>([]);
+  const [ledgerWarning, setLedgerWarning] = useState<string | null>(null);
   const [stats, setStats] = useState<AdminWorkspaceStats>(INITIAL_STATS);
-  const [statusFilter, setStatusFilter] = useState<AdminShopFilter>('pending');
+  const [statusFilter, setStatusFilter] = useState<AdminShopFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -73,7 +82,11 @@ export function useAdminWorkspace(): UseAdminWorkspaceResult {
     try {
       const data = await fetchAdminWorkspace();
       setShops(data.shops);
+      setUsers(data.users);
       setLogs(data.logs);
+      setTransactions(data.transactions);
+      setRedemptions(data.redemptions);
+      setLedgerWarning(data.ledgerWarning);
       setStats(data.stats);
       loadedUserIdRef.current = userId;
     } catch (err) {
@@ -114,7 +127,11 @@ export function useAdminWorkspace(): UseAdminWorkspaceResult {
   return {
     shops,
     filteredShops,
+    users,
     logs,
+    transactions,
+    redemptions,
+    ledgerWarning,
     stats,
     statusFilter,
     setStatusFilter,

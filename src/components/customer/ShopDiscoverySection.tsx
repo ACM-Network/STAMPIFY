@@ -58,7 +58,7 @@ export function ShopDiscoverySection({
               onChange={(event) => setSearchQuery(event.target.value)}
               placeholder="Search local shops by name..."
               aria-label="Search shops by name"
-              className="block w-full rounded-xl border border-slate-200 bg-slate-50/50 py-2.5 pr-9 pl-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+              className="block w-full rounded-xl border border-slate-200 bg-[#F5F7FC] py-2.5 pr-9 pl-10 text-sm text-[#171923] placeholder:text-slate-400 focus:border-[#2457F5] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2457F5]/20"
             />
             {searchQuery ? (
               <button
@@ -98,8 +98,8 @@ export function ShopDiscoverySection({
               onClick={() => setSelectedCategory('All')}
               className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
                 selectedCategory === 'All'
-                  ? 'bg-emerald-600 text-white shadow-xs'
-                  : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                  ? 'bg-[#2457F5] text-white shadow-xs'
+                  : 'border border-slate-200 bg-white text-slate-600 hover:bg-[#F5F7FC] hover:text-[#171923]'
               }`}
             >
               All categories
@@ -111,8 +111,8 @@ export function ShopDiscoverySection({
                 onClick={() => setSelectedCategory(category)}
                 className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
                   selectedCategory === category
-                    ? 'bg-emerald-600 text-white shadow-xs'
-                    : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                    ? 'bg-[#2457F5] text-white shadow-xs'
+                    : 'border border-slate-200 bg-white text-slate-600 hover:bg-[#F5F7FC] hover:text-[#171923]'
                 }`}
               >
                 {category}

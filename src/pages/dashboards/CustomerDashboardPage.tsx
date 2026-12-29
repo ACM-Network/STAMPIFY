@@ -16,7 +16,7 @@ export function CustomerDashboardPage() {
   const wallet = useCustomerWallet();
   const discovery = useShopDiscovery();
 
-  const isRefreshing = wallet.isLoading || discovery.isLoading;
+  const isRefreshing = wallet.isLoading || wallet.isRefreshing || discovery.isLoading;
 
   async function handleRefreshAll() {
     await Promise.all([wallet.refresh(), discovery.refresh()]);

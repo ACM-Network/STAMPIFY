@@ -44,7 +44,9 @@ export function Navbar() {
         </nav>
 
         <div className="hidden items-center gap-2.5 md:flex">
-          {!isLoading && user && profile && dashboardPath ? (
+          {isLoading ? (
+            <span className="text-xs font-medium text-slate-400">Checking session...</span>
+          ) : user && profile && dashboardPath ? (
             <>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800 capitalize">
                 {profile.full_name || user.email} &bull; {profile.role}
@@ -58,6 +60,11 @@ export function Navbar() {
                 Sign out
               </Button>
             </>
+          ) : user && !profile ? (
+            <Button variant="outline" size="sm" onClick={() => void handleSignOut()}>
+              <LogOut className="h-3.5 w-3.5" />
+              Sign out
+            </Button>
           ) : (
             <>
               <Link to="/login" className={buttonClasses('ghost', 'sm')}>
@@ -102,7 +109,11 @@ export function Navbar() {
             ) : null}
           </nav>
 
-          {!isLoading && user && profile && dashboardPath ? (
+          {isLoading ? (
+            <div className="mt-4 border-t border-slate-100 pt-4 text-center text-xs font-medium text-slate-400">
+              Checking session...
+            </div>
+          ) : user && profile && dashboardPath ? (
             <div className="mt-4 space-y-2.5 border-t border-slate-100 pt-4">
               <p className="px-1 text-xs font-medium text-slate-500 capitalize">
                 Signed in as {profile.full_name || user.email} ({profile.role})
@@ -124,6 +135,17 @@ export function Navbar() {
                   Sign out
                 </Button>
               </div>
+            </div>
+          ) : user && !profile ? (
+            <div className="mt-4 border-t border-slate-100 pt-4">
+              <Button
+                variant="outline"
+                size="md"
+                className="w-full"
+                onClick={() => void handleSignOut()}
+              >
+                Sign out
+              </Button>
             </div>
           ) : (
             <div className="mt-4 grid grid-cols-2 gap-2.5 border-t border-slate-100 pt-4">

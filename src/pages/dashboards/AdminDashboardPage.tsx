@@ -34,6 +34,7 @@ export function AdminDashboardPage() {
     searchQuery,
     setSearchQuery,
     isLoading,
+    isRefreshing,
     error,
     refresh,
     performModeration,
@@ -66,9 +67,9 @@ export function AdminDashboardPage() {
             variant="outline"
             size="sm"
             onClick={() => void refresh()}
-            disabled={isLoading}
+            disabled={isLoading || isRefreshing}
           >
-            <RefreshCw className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`h-3.5 w-3.5 ${isLoading || isRefreshing ? 'animate-spin' : ''}`} />
             Refresh
           </Button>
         }

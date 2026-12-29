@@ -3,6 +3,8 @@ import {
   CheckCircle2,
   Compass,
   Gift,
+  LayoutDashboard,
+  LogOut,
   QrCode,
   ShieldCheck,
   Sparkles,
@@ -13,7 +15,8 @@ import { Link } from 'react-router-dom';
 import { ShopDiscoverySection } from '../components/customer/ShopDiscoverySection';
 import { Navbar } from '../components/layout/Navbar';
 import { BrandLogo } from '../components/ui/BrandLogo';
-import { buttonClasses } from '../components/ui/Button';
+import { Button, buttonClasses } from '../components/ui/Button';
+import { getDashboardPathForRole, useAuth } from '../contexts/AuthContext';
 import { useShopDiscovery } from '../hooks/useShopDiscovery';
 
 const VALUE_PILLARS = [
@@ -90,6 +93,8 @@ const SHELL_PORTALS = [
  */
 export function LandingPage() {
   const discovery = useShopDiscovery();
+  const { user, profile, isLoading, signOut } = useAuth();
+  const dashboardPath = profile ? getDashboardPathForRole(profile.role) : null;
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
@@ -116,13 +121,44 @@ export function LandingPage() {
               </p>
 
               <div className="mt-8 flex flex-wrap items-center gap-3">
-                <Link to="/register" className={buttonClasses('primary', 'lg')}>
-                  Create an account
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-                <Link to="/login" className={buttonClasses('outline', 'lg')}>
-                  Sign in
-                </Link>
+                {isLoading ? (
+                  <span className="inline-flex items-center rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-medium text-slate-500">
+                    Checking authentication state...
+                  </span>
+                ) : user && profile && dashboardPath ? (
+                  <>
+                    <Link to={dashboardPath} className={buttonClasses('primary', 'lg')}>
+                      <LayoutDashboard className="h-4 w-4" />
+                      Go to Dashboard
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                    <Button variant="outline" size="lg" onClick={() => void signOut()}>
+                      <LogOut className="h-4 w-4" />
+                      Sign out
+                    </Button>
+                  </>
+                ) : user && !profile ? (
+                  <>
+                    <Link to="/login" className={buttonClasses('primary', 'lg')}>
+                      Verify active session
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                    <Button variant="outline" size="lg" onClick={() => void signOut()}>
+                      <LogOut className="h-4 w-4" />
+                      Sign out
+                    </Button>
+                  </>
+                ) : (
+                  <>
+                    <Link to="/register" className={buttonClasses('primary', 'lg')}>
+                      Create an account
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                    <Link to="/login" className={buttonClasses('outline', 'lg')}>
+                      Sign in
+                    </Link>
+                  </>
+                )}
               </div>
 
               <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-slate-100 pt-6 text-xs font-medium text-slate-500">

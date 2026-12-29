@@ -80,6 +80,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [profileError, setProfileError] = useState<string | null>(null);
 
   const authSyncIdRef = useRef(0);
+  const userIdRef = useRef<string | null>(null);
+  const profileRef = useRef<Profile | null>(null);
 
   const loadUserProfile = useCallback(async (userId: string): Promise<Profile | null> => {
     if (!supabase) return null;
@@ -100,25 +102,96 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const syncAuthState = useCallback(
-    async (nextSession: Session | null) => {
+    async (event: string, nextSession: Session | null) => {
       const requestId = ++authSyncIdRef.current;
 
-      setSession(nextSession);
-      setUser(nextSession?.user ?? null);
-
       if (!nextSession?.user) {
+        userIdRef.current = null;
+        profileRef.current = null;
+        setSession(null);
+        setUser(null);
         setProfile(null);
         setProfileError(null);
         setIsLoading(false);
         return;
       }
 
-      const loadedProfile = await loadUserProfile(nextSession.user.id);
+      const nextUserId = nextSession.user.id;
+      const isSameVerifiedUser =
+        userIdRef.current === nextUserId && profileRef.current !== null;
+
+      // Supabase fires SIGNED_IN / TOKEN_REFRESHED on tab refocus (visibilitychange).
+      // Preserve the existing user reference and verified profile so dashboards do not reset.
+      if (isSameVerifiedUser && event !== 'USER_UPDATED') {
+        setSession(nextSession);
+        setUser((prev) => (prev && prev.id === nextUserId ? prev : nextSession.user));
+        setProfileError(null);
+        setIsLoading(false);
+        return;
+      }
+
+      setSession(nextSession);
+      setUser((prev) =>
+        prev && prev.id === nextUserId && event !== 'USER_UPDATED' ? prev : nextSession.user,
+      );
+      userIdRef.current = nextUserId;
+
+      const loadedProfile = await loadUserProfile(nextUserId);
       if (requestId !== authSyncIdRef.current) {
         return;
       }
 
-      setProfile(loadedProfile);
+      if (loadedProfile) {
+        profileRef.current = loadedProfile;
+        setProfile(loadedProfile);
+        setIsLoading(false);
+        return;
+      }
+
+      // If this was a background USER_UPDATED event and we already have a verified profile, keep it.
+      if (isSameVerifiedUser) {
+        setProfileError(null);
+        setIsLoading(false);
+        return;
+      }
+
+      // On initial restoration from storage, verify whether the session is actually invalid/revoked.
+      if (event === 'INITIAL_SESSION' && supabase) {
+        try {
+          const { error: userCheckError } = await supabase.auth.getUser();
+          if (requestId !== authSyncIdRef.current) {
+            return;
+          }
+          if (userCheckError) {
+            const msg = userCheckError.message.toLowerCase();
+            const isNetworkError =
+              msg.includes('fetch') || msg.includes('network') || msg.includes('timeout');
+            if (!isNetworkError) {
+              try {
+                await supabase.auth.signOut({ scope: 'local' });
+              } catch {
+                // Ignore local storage cleanup errors
+              }
+              if (requestId !== authSyncIdRef.current) {
+                return;
+              }
+              userIdRef.current = null;
+              profileRef.current = null;
+              setSession(null);
+              setUser(null);
+              setProfile(null);
+              setProfileError(null);
+              setIsLoading(false);
+              return;
+            }
+          }
+        } catch {
+          // Keep session and show profile verification retry UI on unexpected network failure
+        }
+      }
+
+      profileRef.current = null;
+      setProfile(null);
       setIsLoading(false);
     },
     [loadUserProfile],
@@ -132,24 +205,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     let active = true;
 
-    void supabase.auth.getSession().then(({ data, error }) => {
-      if (!active) return;
-      if (error) {
-        setSession(null);
-        setUser(null);
-        setProfile(null);
-        setProfileError('Failed to restore your authentication session.');
-        setIsLoading(false);
-        return;
-      }
-      void syncAuthState(data.session);
-    });
-
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    } = supabase.auth.onAuthStateChange((event, nextSession) => {
       if (!active) return;
-      void syncAuthState(nextSession);
+      void syncAuthState(event, nextSession);
     });
 
     return () => {
@@ -161,7 +221,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const refreshProfile = useCallback(async (): Promise<Profile | null> => {
     if (!user) return null;
     const loaded = await loadUserProfile(user.id);
-    setProfile(loaded);
+    if (loaded) {
+      profileRef.current = loaded;
+      setProfile(loaded);
+    }
     return loaded;
   }, [loadUserProfile, user]);
 
@@ -188,7 +251,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return { error: 'Sign-in did not establish an active session. Please try again.' };
       }
 
+      authSyncIdRef.current += 1;
+      userIdRef.current = data.session.user.id;
       const loadedProfile = await loadUserProfile(data.session.user.id);
+      profileRef.current = loadedProfile;
       setSession(data.session);
       setUser(data.session.user);
       setProfile(loadedProfile);
@@ -256,7 +322,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         };
       }
 
+      authSyncIdRef.current += 1;
+      userIdRef.current = data.session.user.id;
       const loadedProfile = await loadUserProfile(data.session.user.id);
+      profileRef.current = loadedProfile;
       setSession(data.session);
       setUser(data.session.user);
       setProfile(loadedProfile);
@@ -272,12 +341,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const signOut = useCallback(async () => {
-    if (!supabase) return;
-    await supabase.auth.signOut();
+    authSyncIdRef.current += 1;
+    userIdRef.current = null;
+    profileRef.current = null;
     setSession(null);
     setUser(null);
     setProfile(null);
     setProfileError(null);
+    setIsLoading(false);
+
+    if (!supabase) return;
+
+    try {
+      const { error } = await supabase.auth.signOut({ scope: 'global' });
+      if (error) {
+        await supabase.auth.signOut({ scope: 'local' });
+      }
+    } catch {
+      try {
+        await supabase.auth.signOut({ scope: 'local' });
+      } catch {
+        // Ignore fallback signOut error
+      }
+    }
   }, []);
 
   const value = useMemo<AuthContextValue>(

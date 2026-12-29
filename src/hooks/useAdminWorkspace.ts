@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import {
   fetchAdminWorkspace,
@@ -22,6 +22,7 @@ export interface UseAdminWorkspaceResult {
   searchQuery: string;
   setSearchQuery: (query: string) => void;
   isLoading: boolean;
+  isRefreshing: boolean;
   error: string | null;
   refresh: () => Promise<void>;
   performModeration: (input: ModerateShopInput) => Promise<void>;
@@ -42,33 +43,46 @@ const INITIAL_STATS: AdminWorkspaceStats = {
 
 export function useAdminWorkspace(): UseAdminWorkspaceResult {
   const { user, profile } = useAuth();
+  const userId = user?.id ?? null;
+  const userRole = profile?.role ?? null;
   const [shops, setShops] = useState<AdminShopRecord[]>([]);
   const [logs, setLogs] = useState<AdminModerationLogItem[]>([]);
   const [stats, setStats] = useState<AdminWorkspaceStats>(INITIAL_STATS);
   const [statusFilter, setStatusFilter] = useState<AdminShopFilter>('pending');
   const [searchQuery, setSearchQuery] = useState('');
   const [isLoading, setIsLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const loadedUserIdRef = useRef<string | null>(null);
 
   const loadWorkspace = useCallback(async () => {
-    if (!user || profile?.role !== 'admin') {
+    if (!userId || userRole !== 'admin') {
+      loadedUserIdRef.current = null;
       setIsLoading(false);
+      setIsRefreshing(false);
       return;
     }
 
-    setIsLoading(true);
+    const isInitialLoad = loadedUserIdRef.current !== userId;
+    if (isInitialLoad) {
+      setIsLoading(true);
+    } else {
+      setIsRefreshing(true);
+    }
     setError(null);
     try {
       const data = await fetchAdminWorkspace();
       setShops(data.shops);
       setLogs(data.logs);
       setStats(data.stats);
+      loadedUserIdRef.current = userId;
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to load admin moderation workspace.');
     } finally {
       setIsLoading(false);
+      setIsRefreshing(false);
     }
-  }, [profile?.role, user]);
+  }, [userId, userRole]);
 
   useEffect(() => {
     void loadWorkspace();
@@ -107,6 +121,7 @@ export function useAdminWorkspace(): UseAdminWorkspaceResult {
     searchQuery,
     setSearchQuery,
     isLoading,
+    isRefreshing,
     error,
     refresh: loadWorkspace,
     performModeration,

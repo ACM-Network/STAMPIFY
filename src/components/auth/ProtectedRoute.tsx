@@ -50,7 +50,8 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
   }
 
   if (!session || !user) {
-    return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+    const requestedPath = `${location.pathname}${location.search}${location.hash}`;
+    return <Navigate to="/login" replace state={{ from: requestedPath }} />;
   }
 
   if (!profile) {

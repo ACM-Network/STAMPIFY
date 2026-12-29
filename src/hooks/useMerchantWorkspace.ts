@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import {
   createLoyaltyProgram,
@@ -26,6 +26,7 @@ export interface UseMerchantWorkspaceResult {
   totalActivePrograms: number;
   totalEnrolledCards: number;
   isLoading: boolean;
+  isRefreshing: boolean;
   error: string | null;
   refresh: () => Promise<void>;
   submitNewShop: (input: ShopFormInput) => Promise<Shop>;
@@ -41,6 +42,8 @@ export interface UseMerchantWorkspaceResult {
 
 export function useMerchantWorkspace(): UseMerchantWorkspaceResult {
   const { user, profile } = useAuth();
+  const userId = user?.id ?? null;
+  const userRole = profile?.role ?? null;
   const [workspace, setWorkspace] = useState<MerchantWorkspaceData>({
     shops: [],
     programsByShop: {},
@@ -48,18 +51,27 @@ export function useMerchantWorkspace(): UseMerchantWorkspaceResult {
   });
   const [selectedShopId, setSelectedShopId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const loadedUserIdRef = useRef<string | null>(null);
 
   const loadWorkspace = useCallback(async () => {
-    if (!user || profile?.role !== 'merchant') {
+    if (!userId || userRole !== 'merchant') {
+      loadedUserIdRef.current = null;
       setIsLoading(false);
+      setIsRefreshing(false);
       return;
     }
 
-    setIsLoading(true);
+    const isInitialLoad = loadedUserIdRef.current !== userId;
+    if (isInitialLoad) {
+      setIsLoading(true);
+    } else {
+      setIsRefreshing(true);
+    }
     setError(null);
     try {
-      const data = await fetchMerchantWorkspace(user.id);
+      const data = await fetchMerchantWorkspace(userId);
       setWorkspace(data);
       setSelectedShopId((prev) => {
         if (prev && data.shops.some((shop) => shop.id === prev)) {
@@ -67,12 +79,14 @@ export function useMerchantWorkspace(): UseMerchantWorkspaceResult {
         }
         return data.shops[0]?.id ?? null;
       });
+      loadedUserIdRef.current = userId;
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to load merchant workspace.');
     } finally {
       setIsLoading(false);
+      setIsRefreshing(false);
     }
-  }, [profile?.role, user]);
+  }, [userId, userRole]);
 
   useEffect(() => {
     void loadWorkspace();
@@ -111,15 +125,15 @@ export function useMerchantWorkspace(): UseMerchantWorkspaceResult {
 
   const submitNewShop = useCallback(
     async (input: ShopFormInput): Promise<Shop> => {
-      if (!user) {
+      if (!userId) {
         throw new Error('Authentication required.');
       }
-      const created = await registerMerchantShop(user.id, input);
+      const created = await registerMerchantShop(userId, input);
       await loadWorkspace();
       setSelectedShopId(created.id);
       return created;
     },
-    [loadWorkspace, user],
+    [loadWorkspace, userId],
   );
 
   const saveShopEdits = useCallback(
@@ -176,6 +190,7 @@ export function useMerchantWorkspace(): UseMerchantWorkspaceResult {
     totalActivePrograms,
     totalEnrolledCards,
     isLoading,
+    isRefreshing,
     error,
     refresh: loadWorkspace,
     submitNewShop,

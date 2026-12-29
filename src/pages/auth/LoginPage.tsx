@@ -1,17 +1,32 @@
 import { useState, type FormEvent } from 'react';
 import { AlertCircle, Loader2, LogIn } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Button } from '../../components/ui/Button';
 import { getDashboardPathForRole, useAuth } from '../../contexts/AuthContext';
 import { AuthLayout } from '../../layouts/AuthLayout';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+function resolvePostLoginTarget(from: unknown, rolePath: string): string {
+  if (typeof from !== 'string' || !from.startsWith('/') || from.startsWith('//')) {
+    return rolePath;
+  }
+  if (
+    from === rolePath ||
+    from.startsWith(`${rolePath}?`) ||
+    from.startsWith(`${rolePath}#`)
+  ) {
+    return from;
+  }
+  return rolePath;
+}
+
 /**
  * Supabase Auth login page redirecting authenticated users by verified database role.
  */
 export function LoginPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { signIn, isConfigured, configError } = useAuth();
 
   const [email, setEmail] = useState('');
@@ -43,7 +58,12 @@ export function LoginPage() {
       }
 
       if (result.profile) {
-        navigate(getDashboardPathForRole(result.profile.role), { replace: true });
+        const rolePath = getDashboardPathForRole(result.profile.role);
+        const target = resolvePostLoginTarget(
+          (location.state as { from?: unknown } | null)?.from,
+          rolePath,
+        );
+        navigate(target, { replace: true });
       }
     } finally {
       setSubmitting(false);

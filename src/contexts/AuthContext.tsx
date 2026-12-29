@@ -130,69 +130,80 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return;
       }
 
+      // Hold route guards in loading state while fetching profile for a new/unverified session
+      // so guards never evaluate with session+user present and profile temporarily null.
+      if (!isSameVerifiedUser) {
+        setIsLoading(true);
+        profileRef.current = null;
+        setProfile(null);
+        setProfileError(null);
+      }
+
       setSession(nextSession);
       setUser((prev) =>
         prev && prev.id === nextUserId && event !== 'USER_UPDATED' ? prev : nextSession.user,
       );
       userIdRef.current = nextUserId;
 
-      const loadedProfile = await loadUserProfile(nextUserId);
-      if (requestId !== authSyncIdRef.current) {
-        return;
-      }
+      try {
+        const loadedProfile = await loadUserProfile(nextUserId);
+        if (requestId !== authSyncIdRef.current) {
+          return;
+        }
 
-      if (loadedProfile) {
-        profileRef.current = loadedProfile;
-        setProfile(loadedProfile);
-        setIsLoading(false);
-        return;
-      }
+        if (loadedProfile) {
+          profileRef.current = loadedProfile;
+          setProfile(loadedProfile);
+          return;
+        }
 
-      // If this was a background USER_UPDATED event and we already have a verified profile, keep it.
-      if (isSameVerifiedUser) {
-        setProfileError(null);
-        setIsLoading(false);
-        return;
-      }
+        // If this was a background USER_UPDATED event and we already have a verified profile, keep it.
+        if (isSameVerifiedUser) {
+          setProfileError(null);
+          return;
+        }
 
-      // On initial restoration from storage, verify whether the session is actually invalid/revoked.
-      if (event === 'INITIAL_SESSION' && supabase) {
-        try {
-          const { error: userCheckError } = await supabase.auth.getUser();
-          if (requestId !== authSyncIdRef.current) {
-            return;
-          }
-          if (userCheckError) {
-            const msg = userCheckError.message.toLowerCase();
-            const isNetworkError =
-              msg.includes('fetch') || msg.includes('network') || msg.includes('timeout');
-            if (!isNetworkError) {
-              try {
-                await supabase.auth.signOut({ scope: 'local' });
-              } catch {
-                // Ignore local storage cleanup errors
-              }
-              if (requestId !== authSyncIdRef.current) {
-                return;
-              }
-              userIdRef.current = null;
-              profileRef.current = null;
-              setSession(null);
-              setUser(null);
-              setProfile(null);
-              setProfileError(null);
-              setIsLoading(false);
+        // On initial restoration from storage, verify whether the session is actually invalid/revoked.
+        if (event === 'INITIAL_SESSION' && supabase) {
+          try {
+            const { error: userCheckError } = await supabase.auth.getUser();
+            if (requestId !== authSyncIdRef.current) {
               return;
             }
+            if (userCheckError) {
+              const msg = userCheckError.message.toLowerCase();
+              const isNetworkError =
+                msg.includes('fetch') || msg.includes('network') || msg.includes('timeout');
+              if (!isNetworkError) {
+                try {
+                  await supabase.auth.signOut({ scope: 'local' });
+                } catch {
+                  // Ignore local storage cleanup errors
+                }
+                if (requestId !== authSyncIdRef.current) {
+                  return;
+                }
+                userIdRef.current = null;
+                profileRef.current = null;
+                setSession(null);
+                setUser(null);
+                setProfile(null);
+                setProfileError(null);
+                return;
+              }
+            }
+          } catch {
+            // Keep session and show profile verification retry UI on unexpected network failure
           }
-        } catch {
-          // Keep session and show profile verification retry UI on unexpected network failure
+        }
+
+        profileRef.current = null;
+        setProfile(null);
+      } finally {
+        if (requestId === authSyncIdRef.current) {
+          setIsLoading(false);
         }
       }
-
-      profileRef.current = null;
-      setProfile(null);
-      setIsLoading(false);
     },
     [loadUserProfile],
   );
@@ -220,7 +231,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const refreshProfile = useCallback(async (): Promise<Profile | null> => {
     if (!user) return null;
+    const requestId = ++authSyncIdRef.current;
     const loaded = await loadUserProfile(user.id);
+    if (requestId !== authSyncIdRef.current) {
+      return null;
+    }
     if (loaded) {
       profileRef.current = loaded;
       setProfile(loaded);
@@ -251,23 +266,37 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return { error: 'Sign-in did not establish an active session. Please try again.' };
       }
 
-      authSyncIdRef.current += 1;
+      const requestId = ++authSyncIdRef.current;
       userIdRef.current = data.session.user.id;
-      const loadedProfile = await loadUserProfile(data.session.user.id);
-      profileRef.current = loadedProfile;
+      profileRef.current = null;
+      setIsLoading(true);
       setSession(data.session);
       setUser(data.session.user);
-      setProfile(loadedProfile);
-      setIsLoading(false);
+      setProfile(null);
+      setProfileError(null);
 
-      if (!loadedProfile) {
-        return {
-          error:
-            'Signed in, but your profile record could not be verified. Please contact support or retry.',
-        };
+      try {
+        const loadedProfile = await loadUserProfile(data.session.user.id);
+        if (requestId !== authSyncIdRef.current) {
+          return { error: null, profile: null };
+        }
+
+        profileRef.current = loadedProfile;
+        setProfile(loadedProfile);
+
+        if (!loadedProfile) {
+          return {
+            error:
+              'Signed in, but your profile record could not be verified. Please contact support or retry.',
+          };
+        }
+
+        return { error: null, profile: loadedProfile };
+      } finally {
+        if (requestId === authSyncIdRef.current) {
+          setIsLoading(false);
+        }
       }
-
-      return { error: null, profile: loadedProfile };
     },
     [loadUserProfile],
   );
@@ -322,20 +351,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         };
       }
 
-      authSyncIdRef.current += 1;
+      const requestId = ++authSyncIdRef.current;
       userIdRef.current = data.session.user.id;
-      const loadedProfile = await loadUserProfile(data.session.user.id);
-      profileRef.current = loadedProfile;
+      profileRef.current = null;
+      setIsLoading(true);
       setSession(data.session);
       setUser(data.session.user);
-      setProfile(loadedProfile);
-      setIsLoading(false);
+      setProfile(null);
+      setProfileError(null);
 
-      return {
-        error: null,
-        profile: loadedProfile,
-        requiresEmailConfirmation: false,
-      };
+      try {
+        const loadedProfile = await loadUserProfile(data.session.user.id);
+        if (requestId !== authSyncIdRef.current) {
+          return {
+            error: null,
+            profile: null,
+            requiresEmailConfirmation: false,
+          };
+        }
+
+        profileRef.current = loadedProfile;
+        setProfile(loadedProfile);
+
+        return {
+          error: null,
+          profile: loadedProfile,
+          requiresEmailConfirmation: false,
+        };
+      } finally {
+        if (requestId === authSyncIdRef.current) {
+          setIsLoading(false);
+        }
+      }
     },
     [loadUserProfile],
   );

@@ -260,16 +260,16 @@ export function MerchantOverviewPage() {
           </section>
 
           {/* Recent Activity + Pilot Rules */}
-          <div className="grid gap-6 lg:grid-cols-3">
-            <section className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs sm:p-6 lg:col-span-2">
-              <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-4">
-                <div>
+          <div className="grid min-w-0 gap-6 lg:grid-cols-3">
+            <section className="min-w-0 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs sm:p-6 lg:col-span-2">
+              <div className="flex flex-wrap items-start justify-between gap-2 border-b border-slate-100 pb-4 sm:items-center">
+                <div className="min-w-0">
                   <h2 className="text-base font-semibold text-[#171923]">Recent Terminal Activity</h2>
                   <p className="text-xs text-slate-500">Latest stamp awards and reward redemptions</p>
                 </div>
                 <Link
                   to="/merchant/redemptions"
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#2457F5] hover:text-[#1b44d1]"
+                  className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-xs font-semibold text-[#2457F5] hover:text-[#1b44d1]"
                 >
                   View redemptions
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -302,7 +302,7 @@ export function MerchantOverviewPage() {
                       key={event.id}
                       className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-[#F5F7FC] px-3.5 py-2.5 text-xs"
                     >
-                      <div className="flex min-w-0 items-center gap-2.5">
+                      <div className="flex min-w-0 flex-1 items-center gap-2.5">
                         <span
                           className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
                             event.kind === 'redemption'

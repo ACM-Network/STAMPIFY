@@ -1,15 +1,7 @@
 import { useState } from 'react';
-import {
-  AlertCircle,
-  Award,
-  CreditCard,
-  Gift,
-  QrCode,
-  RefreshCw,
-  Stamp,
-  Store,
-} from 'lucide-react';
+import { AlertCircle, CreditCard, RefreshCw } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../../contexts/AuthContext';
 import type { UseCustomerWalletResult } from '../../hooks/useCustomerWallet';
 import type { CustomerCardItem } from '../../services/customerLoyalty';
 import type { QrTokenPurpose } from '../../types/database';
@@ -17,30 +9,33 @@ import { Button, buttonClasses } from '../ui/Button';
 import { EmptyState } from '../ui/EmptyState';
 import { LoadingState } from '../ui/LoadingState';
 import { QrPassModal } from './QrPassModal';
+import { SignatureMembershipCard } from './SignatureMembershipCard';
 
 interface CustomerWalletSectionProps {
   wallet: UseCustomerWalletResult;
 }
 
 /**
- * Displays the authenticated customer's enrolled loyalty cards, stamp progress,
- * individual card metadata, and single-use QR pass trigger.
+ * Displays the authenticated customer's signature digital loyalty cards,
+ * stamp progress, membership IDs, and single-use QR pass modal trigger.
  */
 export function CustomerWalletSection({ wallet }: CustomerWalletSectionProps) {
+  const { user, profile } = useAuth();
   const [qrState, setQrState] = useState<{
     card: CustomerCardItem;
     purpose: QrTokenPurpose;
   } | null>(null);
 
   const { cards, isLoading, isRefreshing, error, ledgerWarning, refresh } = wallet;
+  const memberName = profile?.full_name?.trim() || user?.email || 'STAMPIFY Member';
 
   return (
-    <section id="my-cards" aria-label="My digital loyalty cards" className="space-y-5">
+    <section id="my-cards" aria-label="My digital loyalty cards" className="min-w-0 space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-base font-semibold text-[#171923]">Enrolled Loyalty Cards</h2>
+        <div className="min-w-0">
+          <h2 className="text-base font-semibold text-[#171923]">Signature Membership Cards</h2>
           <p className="text-xs text-slate-500">
-            Open any card to generate a single-use stamp or reward QR pass at checkout.
+            Present your single-use stamp or reward QR pass at checkout.
           </p>
         </div>
 
@@ -97,117 +92,17 @@ export function CustomerWalletSection({ wallet }: CustomerWalletSectionProps) {
           }
         />
       ) : (
-        <div className="grid gap-5 md:grid-cols-2">
-          {cards.map((card) => {
-            const required = card.program?.stamps_required ?? 5;
-            const filledCount = Math.min(card.current_stamps, required);
-            const slots = Math.min(required, 10);
-
-            return (
-              <article
-                key={card.id}
-                className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs"
-              >
-                <div>
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex min-w-0 items-center gap-3">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#2457F5]/15 bg-[#eef2ff] text-[#2457F5]">
-                        <Store className="h-5 w-5" />
-                      </div>
-                      <div className="min-w-0">
-                        <h3 className="truncate text-base font-semibold text-[#171923]">
-                          {card.shop?.shop_name ?? 'Participating Shop'}
-                        </h3>
-                        <p className="truncate text-xs text-slate-500">
-                          {card.program?.program_name ?? 'Loyalty Programme'}
-                        </p>
-                      </div>
-                    </div>
-
-                    {card.isRewardEligible ? (
-                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#FF713D]/30 bg-[#FF713D]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#d9501e]">
-                        <Award className="h-3.5 w-3.5" />
-                        Reward Ready
-                      </span>
-                    ) : (
-                      <span className="shrink-0 rounded-full bg-[#F5F7FC] px-2.5 py-0.5 text-[11px] font-semibold text-[#171923] ring-1 ring-slate-200/80 tabular-nums">
-                        {card.current_stamps} / {required} stamps
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Stamp Grid */}
-                  <div className="mt-4 grid grid-cols-5 gap-2">
-                    {Array.from({ length: slots }).map((_, idx) => {
-                      const stamped = idx < filledCount;
-                      return (
-                        <div
-                          key={idx}
-                          className={`flex h-11 items-center justify-center rounded-xl border text-xs font-semibold ${
-                            stamped
-                              ? 'border-[#2457F5] bg-[#2457F5] text-white shadow-xs'
-                              : 'border-dashed border-slate-200 bg-[#F5F7FC] text-slate-400'
-                          }`}
-                        >
-                          {stamped ? <Stamp className="h-4 w-4" /> : idx + 1}
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  {card.program ? (
-                    <div className="mt-4 rounded-xl border border-slate-200/80 bg-[#F5F7FC] p-3 text-xs">
-                      <p className="flex items-center gap-1.5 font-semibold text-[#171923]">
-                        <Gift className="h-3.5 w-3.5 shrink-0 text-[#FF713D]" />
-                        {card.program.reward_title}
-                      </p>
-                      {card.program.reward_description ? (
-                        <p className="mt-1 text-[11px] leading-relaxed text-slate-600">
-                          {card.program.reward_description}
-                        </p>
-                      ) : null}
-                    </div>
-                  ) : null}
-
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
-                    <span>
-                      Card ID: <code className="font-mono text-slate-700">{card.public_card_id}</code>
-                    </span>
-                    <span className="tabular-nums">
-                      Lifetime stamps: <strong className="text-[#171923]">{card.total_stamps_earned}</strong>
-                    </span>
-                  </div>
-                </div>
-
-                <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    className="flex-1"
-                    onClick={() => setQrState({ card, purpose: 'stamp_earn' })}
-                  >
-                    <QrCode className="h-3.5 w-3.5" />
-                    Show Stamp QR
-                  </Button>
-                  <Button
-                    variant={card.isRewardEligible ? 'accent' : 'outline'}
-                    size="sm"
-                    className="flex-1"
-                    disabled={!card.isRewardEligible}
-                    onClick={() => setQrState({ card, purpose: 'reward_redeem' })}
-                    title={
-                      card.isRewardEligible
-                        ? 'Generate single-use reward redemption QR'
-                        : `Collect ${Math.max(0, required - card.current_stamps)} more stamp(s) to unlock`
-                    }
-                  >
-                    <Gift className="h-3.5 w-3.5" />
-                    Redeem QR
-                  </Button>
-                </div>
-              </article>
-            );
-          })}
+        <div className="grid min-w-0 gap-5 md:grid-cols-2">
+          {cards.map((card) => (
+            <SignatureMembershipCard
+              key={card.id}
+              card={card}
+              memberName={memberName}
+              onOpenQr={(selectedCard, purpose) =>
+                setQrState({ card: selectedCard, purpose })
+              }
+            />
+          ))}
         </div>
       )}
 
